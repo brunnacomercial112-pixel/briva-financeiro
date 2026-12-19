@@ -15,11 +15,21 @@ create table if not exists public.permission_profiles (
   updated_at timestamptz not null default now()
 );
 
-alter table public.client_access
-  add constraint client_access_permission_profile_fk
-  foreign key (permission_profile_id)
-  references public.permission_profiles(id)
-  on delete set null;
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'client_access_permission_profile_fk'
+      and conrelid = 'public.client_access'::regclass
+  ) then
+    alter table public.client_access
+      add constraint client_access_permission_profile_fk
+      foreign key (permission_profile_id)
+      references public.permission_profiles(id)
+      on delete set null;
+  end if;
+end;
+$;
 
 create table if not exists public.permission_profile_permissions (
   profile_id uuid not null references public.permission_profiles(id) on delete cascade,
@@ -61,6 +71,7 @@ create table if not exists public.user_permission_overrides (
 create index if not exists user_permission_overrides_user_tenant_idx
   on public.user_permission_overrides(user_id, tenant_id);
 
+drop trigger if exists set_permission_profiles_updated_at on public.permission_profiles;
 create trigger set_permission_profiles_updated_at
 before update on public.permission_profiles
 for each row execute procedure public.set_updated_at();
@@ -75,9 +86,7 @@ insert into public.permission_profiles (name, description, is_system)
 values
   ('Executor', 'Executa rotinas financeiras nos clientes autorizados.', true),
   ('Conferente', 'Consulta e confere informações, sem alterar registros financeiros.', true)
-on conflict (name) do update
-set description = excluded.description,
-    is_system = true;
+on conflict (name) do nothing;
 
 -- Permissões iniciais do Executor.
 insert into public.permission_profile_permissions (profile_id, module, action, allowed)
@@ -100,7 +109,7 @@ cross join (values
   ('reports','view')
 ) as v(module, action)
 where pp.name = 'Executor'
-on conflict (profile_id, module, action) do update set allowed = excluded.allowed;
+on conflict (profile_id, module, action) do nothing;
 
 -- Permissões iniciais do Conferente: consulta, sem inclusão, edição ou exclusão.
 insert into public.permission_profile_permissions (profile_id, module, action, allowed)
@@ -117,7 +126,7 @@ cross join (values
   ('reports')
 ) as v(module)
 where pp.name = 'Conferente'
-on conflict (profile_id, module, action) do update set allowed = excluded.allowed;
+on conflict (profile_id, module, action) do nothing;
 
 -- Migra atribuições antigas para os perfis equivalentes, sem sobrescrever
 -- uma escolha de perfil que já tenha sido feita.
@@ -172,6 +181,7 @@ as $$
 $$;
 
 -- Leitura das definições: administrador ou funcionário ao qual o perfil foi atribuído.
+drop policy if exists permission_profiles_read_assigned on public.permission_profiles;
 create policy permission_profiles_read_assigned
 on public.permission_profiles for select to authenticated
 using (
@@ -182,10 +192,12 @@ using (
       and ca.permission_profile_id = permission_profiles.id
   )
 );
+drop policy if exists permission_profiles_admin_manage on public.permission_profiles;
 create policy permission_profiles_admin_manage
 on public.permission_profiles for all to authenticated
 using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists permission_profile_permissions_read_assigned on public.permission_profile_permissions;
 create policy permission_profile_permissions_read_assigned
 on public.permission_profile_permissions for select to authenticated
 using (
@@ -196,13 +208,16 @@ using (
       and ca.permission_profile_id = permission_profile_permissions.profile_id
   )
 );
+drop policy if exists permission_profile_permissions_admin_manage on public.permission_profile_permissions;
 create policy permission_profile_permissions_admin_manage
 on public.permission_profile_permissions for all to authenticated
 using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists user_permission_overrides_read_self_or_admin on public.user_permission_overrides;
 create policy user_permission_overrides_read_self_or_admin
 on public.user_permission_overrides for select to authenticated
 using (user_id = auth.uid() or public.is_admin());
+drop policy if exists user_permission_overrides_admin_manage on public.user_permission_overrides;
 create policy user_permission_overrides_admin_manage
 on public.user_permission_overrides for all to authenticated
 using (public.is_admin()) with check (public.is_admin());
