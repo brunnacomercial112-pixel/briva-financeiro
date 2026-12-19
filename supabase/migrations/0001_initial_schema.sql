@@ -261,7 +261,7 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['profiles','tenants','suppliers','bank_accounts','chart_of_accounts',
+  foreach t in array array['profiles','tenants','suppliers','bank_accounts',
     'cost_centers','financial_entries','tasks','service_catalog','contracts','billings']
   loop
     execute format('create trigger set_%I_updated_at before update on public.%I for each row execute procedure public.set_updated_at()', t, t);
