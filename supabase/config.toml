@@ -1,0 +1,5 @@
+[functions.login-cpf]
+verify_jwt = false
+
+[functions.set-user-cpf]
+verify_jwt = true
