@@ -224,97 +224,130 @@ using (public.is_admin()) with check (public.is_admin());
 
 -- Substitui as permissões genéricas por controles por módulo e ação.
 drop policy if exists suppliers_access on public.suppliers;
+drop policy if exists suppliers_read on public.suppliers;
 create policy suppliers_read on public.suppliers for select to authenticated
 using (public.can_perform(tenant_id, 'suppliers', 'view'));
+drop policy if exists suppliers_insert on public.suppliers;
 create policy suppliers_insert on public.suppliers for insert to authenticated
 with check (public.can_perform(tenant_id, 'suppliers', 'create'));
+drop policy if exists suppliers_update on public.suppliers;
 create policy suppliers_update on public.suppliers for update to authenticated
 using (public.can_perform(tenant_id, 'suppliers', 'update'))
 with check (public.can_perform(tenant_id, 'suppliers', 'update'));
+drop policy if exists suppliers_delete on public.suppliers;
 create policy suppliers_delete on public.suppliers for delete to authenticated
 using (public.can_perform(tenant_id, 'suppliers', 'delete'));
 
 drop policy if exists bank_accounts_access on public.bank_accounts;
+drop policy if exists bank_accounts_read on public.bank_accounts;
 create policy bank_accounts_read on public.bank_accounts for select to authenticated
 using (public.can_perform(tenant_id, 'bank_accounts', 'view'));
+drop policy if exists bank_accounts_insert on public.bank_accounts;
 create policy bank_accounts_insert on public.bank_accounts for insert to authenticated
 with check (public.can_perform(tenant_id, 'bank_accounts', 'create'));
+drop policy if exists bank_accounts_update on public.bank_accounts;
 create policy bank_accounts_update on public.bank_accounts for update to authenticated
 using (public.can_perform(tenant_id, 'bank_accounts', 'update'))
 with check (public.can_perform(tenant_id, 'bank_accounts', 'update'));
+drop policy if exists bank_accounts_delete on public.bank_accounts;
 create policy bank_accounts_delete on public.bank_accounts for delete to authenticated
 using (public.can_perform(tenant_id, 'bank_accounts', 'delete'));
 
 drop policy if exists chart_accounts_read on public.chart_of_accounts;
 drop policy if exists chart_accounts_manage on public.chart_of_accounts;
+drop policy if exists chart_accounts_read on public.chart_of_accounts;
 create policy chart_accounts_read on public.chart_of_accounts for select to authenticated
 using (
   (tenant_id is null and public.is_admin())
   or (tenant_id is not null and public.can_perform(tenant_id, 'chart_of_accounts', 'view'))
 );
+drop policy if exists chart_accounts_insert on public.chart_of_accounts;
 create policy chart_accounts_insert on public.chart_of_accounts for insert to authenticated
 with check (tenant_id is not null and public.can_perform(tenant_id, 'chart_of_accounts', 'create'));
+drop policy if exists chart_accounts_update on public.chart_of_accounts;
 create policy chart_accounts_update on public.chart_of_accounts for update to authenticated
 using (tenant_id is not null and public.can_perform(tenant_id, 'chart_of_accounts', 'update'))
 with check (tenant_id is not null and public.can_perform(tenant_id, 'chart_of_accounts', 'update'));
+drop policy if exists chart_accounts_delete on public.chart_of_accounts;
 create policy chart_accounts_delete on public.chart_of_accounts for delete to authenticated
 using (tenant_id is not null and public.can_perform(tenant_id, 'chart_of_accounts', 'delete'));
 
 drop policy if exists cost_centers_access on public.cost_centers;
+drop policy if exists cost_centers_read on public.cost_centers;
 create policy cost_centers_read on public.cost_centers for select to authenticated
 using (public.can_perform(tenant_id, 'cost_centers', 'view'));
+drop policy if exists cost_centers_insert on public.cost_centers;
 create policy cost_centers_insert on public.cost_centers for insert to authenticated
 with check (public.can_perform(tenant_id, 'cost_centers', 'create'));
+drop policy if exists cost_centers_update on public.cost_centers;
 create policy cost_centers_update on public.cost_centers for update to authenticated
 using (public.can_perform(tenant_id, 'cost_centers', 'update'))
 with check (public.can_perform(tenant_id, 'cost_centers', 'update'));
+drop policy if exists cost_centers_delete on public.cost_centers;
 create policy cost_centers_delete on public.cost_centers for delete to authenticated
 using (public.can_perform(tenant_id, 'cost_centers', 'delete'));
 
 drop policy if exists financial_entries_access on public.financial_entries;
+drop policy if exists financial_entries_read on public.financial_entries;
 create policy financial_entries_read on public.financial_entries for select to authenticated
 using (public.can_perform(tenant_id, 'financial_entries', 'view'));
+drop policy if exists financial_entries_insert on public.financial_entries;
 create policy financial_entries_insert on public.financial_entries for insert to authenticated
 with check (public.can_perform(tenant_id, 'financial_entries', 'create'));
+drop policy if exists financial_entries_update on public.financial_entries;
 create policy financial_entries_update on public.financial_entries for update to authenticated
 using (public.can_perform(tenant_id, 'financial_entries', 'update'))
 with check (public.can_perform(tenant_id, 'financial_entries', 'update'));
+drop policy if exists financial_entries_delete on public.financial_entries;
 create policy financial_entries_delete on public.financial_entries for delete to authenticated
 using (public.can_perform(tenant_id, 'financial_entries', 'delete'));
 
 drop policy if exists tasks_access on public.tasks;
+drop policy if exists tasks_read on public.tasks;
 create policy tasks_read on public.tasks for select to authenticated
 using (tenant_id is not null and public.can_perform(tenant_id, 'tasks', 'view'));
+drop policy if exists tasks_insert on public.tasks;
 create policy tasks_insert on public.tasks for insert to authenticated
 with check (tenant_id is not null and public.can_perform(tenant_id, 'tasks', 'create'));
+drop policy if exists tasks_update on public.tasks;
 create policy tasks_update on public.tasks for update to authenticated
 using (tenant_id is not null and public.can_perform(tenant_id, 'tasks', 'update'))
 with check (tenant_id is not null and public.can_perform(tenant_id, 'tasks', 'update'));
+drop policy if exists tasks_delete on public.tasks;
 create policy tasks_delete on public.tasks for delete to authenticated
 using (tenant_id is not null and public.can_perform(tenant_id, 'tasks', 'delete'));
 
 drop policy if exists contracts_access on public.contracts;
+drop policy if exists contracts_read on public.contracts;
 create policy contracts_read on public.contracts for select to authenticated
 using (public.can_perform(tenant_id, 'contracts', 'view'));
+drop policy if exists contracts_insert on public.contracts;
 create policy contracts_insert on public.contracts for insert to authenticated
 with check (public.can_perform(tenant_id, 'contracts', 'create'));
+drop policy if exists contracts_update on public.contracts;
 create policy contracts_update on public.contracts for update to authenticated
 using (public.can_perform(tenant_id, 'contracts', 'update'))
 with check (public.can_perform(tenant_id, 'contracts', 'update'));
+drop policy if exists contracts_delete on public.contracts;
 create policy contracts_delete on public.contracts for delete to authenticated
 using (public.can_perform(tenant_id, 'contracts', 'delete'));
 
 drop policy if exists billings_access on public.billings;
+drop policy if exists billings_read on public.billings;
 create policy billings_read on public.billings for select to authenticated
 using (public.can_perform(tenant_id, 'billings', 'view'));
+drop policy if exists billings_insert on public.billings;
 create policy billings_insert on public.billings for insert to authenticated
 with check (public.can_perform(tenant_id, 'billings', 'create'));
+drop policy if exists billings_update on public.billings;
 create policy billings_update on public.billings for update to authenticated
 using (public.can_perform(tenant_id, 'billings', 'update'))
 with check (public.can_perform(tenant_id, 'billings', 'update'));
+drop policy if exists billings_delete on public.billings;
 create policy billings_delete on public.billings for delete to authenticated
 using (public.can_perform(tenant_id, 'billings', 'delete'));
 
+drop policy if exists audit_read_admin on public.audit_events;
 drop policy if exists audit_read_admin on public.audit_events;
 create policy audit_read_admin on public.audit_events for select to authenticated
 using (public.is_admin() or (tenant_id is not null and public.can_perform(tenant_id, 'audit_events', 'view')));
