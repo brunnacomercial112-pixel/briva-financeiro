@@ -28,8 +28,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Solicitação inválida." }, 405);
   const url = Deno.env.get("SUPABASE_URL")!;
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const publishableKeys = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}");
+  const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+  const anonKey = publishableKeys.default ?? Deno.env.get("SUPABASE_ANON_KEY");
+  const serviceKey = secretKeys.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!anonKey || !serviceKey) return json({ error: "Configuração do serviço indisponível." }, 503);
   const secret = Deno.env.get("CPF_HMAC_SECRET");
   if (!secret) return json({ error: "Serviço temporariamente indisponível." }, 503);
   try {
