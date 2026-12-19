@@ -1,0 +1,8 @@
+streamlit
+pandas
+gspread>=6
+google-auth
+openpyxl
+xlrd
+ofxparse
+Pillow
