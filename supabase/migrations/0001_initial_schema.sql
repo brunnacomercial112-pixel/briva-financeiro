@@ -316,8 +316,8 @@ create policy "financial_entries_access" on public.financial_entries
 for all to authenticated using (public.can_access_tenant(tenant_id))
 with check (public.can_manage_tenant(tenant_id));
 create policy "tasks_access" on public.tasks
-for all to authenticated using (tenant_id is null or public.can_access_tenant(tenant_id))
-with check (tenant_id is null or public.can_manage_tenant(tenant_id));
+for all to authenticated using (tenant_id is not null and public.can_access_tenant(tenant_id))
+with check (tenant_id is not null and public.can_manage_tenant(tenant_id));
 create policy "service_catalog_read" on public.service_catalog
 for select to authenticated using (true);
 create policy "service_catalog_admin_manage" on public.service_catalog
