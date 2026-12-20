@@ -15,7 +15,7 @@ create table if not exists public.permission_profiles (
   updated_at timestamptz not null default now()
 );
 
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_constraint
@@ -29,7 +29,7 @@ begin
       on delete set null;
   end if;
 end;
-$;
+$$;
 
 create table if not exists public.permission_profile_permissions (
   profile_id uuid not null references public.permission_profiles(id) on delete cascade,
