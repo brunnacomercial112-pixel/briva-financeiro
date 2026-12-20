@@ -15,8 +15,7 @@ create table if not exists public.permission_profiles (
   updated_at timestamptz not null default now()
 );
 
-do $
-begin
+do $$begin
   if not exists (
     select 1 from pg_constraint
     where conname = 'client_access_permission_profile_fk'
@@ -29,9 +28,7 @@ begin
       on delete set null;
   end if;
 end;
-$;
-
-create table if not exists public.permission_profile_permissions (
+$$;create table if not exists public.permission_profile_permissions (
   profile_id uuid not null references public.permission_profiles(id) on delete cascade,
   module text not null,
   action text not null,
@@ -255,7 +252,6 @@ using (public.can_perform(tenant_id, 'bank_accounts', 'delete'));
 
 drop policy if exists chart_accounts_read on public.chart_of_accounts;
 drop policy if exists chart_accounts_manage on public.chart_of_accounts;
-drop policy if exists chart_accounts_read on public.chart_of_accounts;
 create policy chart_accounts_read on public.chart_of_accounts for select to authenticated
 using (
   (tenant_id is null and public.is_admin())
@@ -347,7 +343,6 @@ drop policy if exists billings_delete on public.billings;
 create policy billings_delete on public.billings for delete to authenticated
 using (public.can_perform(tenant_id, 'billings', 'delete'));
 
-drop policy if exists audit_read_admin on public.audit_events;
 drop policy if exists audit_read_admin on public.audit_events;
 create policy audit_read_admin on public.audit_events for select to authenticated
 using (public.is_admin() or (tenant_id is not null and public.can_perform(tenant_id, 'audit_events', 'view')));
